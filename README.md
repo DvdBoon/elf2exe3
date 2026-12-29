@@ -66,7 +66,7 @@ Exit codes: 0 success, 10 warnings with `--Werror`, 20 error.
 
 ### What the program gets at run time
 
-The built-in startup (`startup/wosstart.s`) runs the PPC code with:
+The built-in startup (`startup/wosstart.S`) runs the PPC code with:
 
 | PPC register | Value |
 |---|---|
@@ -103,8 +103,13 @@ Prebuilt converters: Windows (`elf2exe3.exe`), Linux x86-64 (static) and
 AmigaOS 68k.
 
     make            # host build, any C99 compiler
-    make amiga      # AmigaOS 68k with vbcc (vc +aos68k -c99 -O2)
-    make startup    # after editing startup/wosstart.s (needs vasm)
+    make amiga      # AmigaOS 68k with m68k-amigaos-gcc
+    make startup    # after editing startup/wosstart.S (same compiler)
+
+The Amiga targets expect `m68k-amigaos-gcc` on the PATH. If it is
+elsewhere, give its location:
+
+    make amiga AMIGA_PREFIX=/path/to/bin/m68k-amigaos-
 
 The built-in startup is compiled into the converter from
 `src/wosstart.c`, which `make startup` regenerates.

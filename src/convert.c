@@ -35,7 +35,7 @@
 
 #define HOOK_SIZE 32
 
-/* built-in startup object, src/wosstart.c (from startup/wosstart.s) */
+/* built-in startup object, src/wosstart.c (from startup/wosstart.S) */
 extern const unsigned char wosstart_o[];
 extern const size_t wosstart_o_len;
 

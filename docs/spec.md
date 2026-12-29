@@ -320,12 +320,12 @@ convention:
 
 | Startup object | Passes to PPC | For ELFs whose PPC startup is… |
 |---|---|---|
-| `wosstart.o` (default), built from `wosstart.s` shipped with elf2exe3 | raw argument line, `PowerPCBase`, WB message, line length (Elf2Exe2 contract) | GCC WarpOS ELFs like ScummVM2_ELF (`startupwos.c`), the target format |
+| `wosstart.o` (default), built from `wosstart.S` shipped with elf2exe3 | raw argument line, `PowerPCBase`, WB message, line length (Elf2Exe2 contract) | GCC WarpOS ELFs like ScummVM2_ELF (`startupwos.c`), the target format |
 | vbcc `warpup.o` (`--startup`) | `argc`, `argv` or WB message | written for vbcc's `__ppc_startup` convention |
 
 Both set `a4 = _LinkerDB`, so the main task starts with `r2` pointing at the
-page table. `wosstart.s` is 68k assembler for `vasmm68k_mot -Fhunk` (vbcc's
-assembler), so the whole tool chain is vbcc-based. If the ELF itself contains
+page table. `wosstart.S` is 68k assembler for the GNU assembler, built with
+`m68k-amigaos-gcc`, which writes hunk objects. If the ELF itself contains
 a 68k startup section, `--m68k-startup SECTION` uses that instead.
 
 **What ScummVM's startup expects** (disassembled `startupwos.c` at `.text`
@@ -345,7 +345,7 @@ So the native contract is **Elf2Exe2's**: `r3` = raw argument line without
 program name, ending in a newline; `r4` = `PowerPCBase`; `r5` = WB message or
 0; `r6` = line length. `loadelfwos`'s format (`"name args "` with no `r5`/`r6`)
 would make the program name the first argument and leave the length
-undefined, so `wosstart.s` follows Elf2Exe2, not `loadelfwos`.
+undefined, so `wosstart.S` follows Elf2Exe2, not `loadelfwos`.
 
 | Field | 68k reg | PPC reg | Value |
 |---|---|---|---|
@@ -365,7 +365,7 @@ reach `r31`, it holds whatever the kernel leaves there; a check of the WarpOS
 `PP_Regs[0]` after `RunPPC`.
 
 Steps (as Elf2Exe2's stub, disassembled from the `uqm` file Dennis
-supplied; it is byte-identical to the one in `Elf2Exe2`). `wosstart.s` keeps
+supplied; it is byte-identical to the one in `Elf2Exe2`). `wosstart.S` keeps
 all its state on the stack, unlike Elf2Exe2's stub, which writes into its own
 code hunk:
 
@@ -497,11 +497,11 @@ Exit codes: 0 ok, 10 warnings treated as errors (`--Werror`), 20 error.
 
 ## 11a. Implementation
 
-- Language: C99, compiled with vbcc (Dennis). No GCC extensions and no
+- Language: C99, compiled with `m68k-amigaos-gcc`. No GCC extensions and no
   compiler-specific code, so the same source also builds on a PC for the host
   tests in section 13.
-- Default build: `vc +aos68k -c99 -O2`, so the tool runs on any Amiga, with or
-  without PPC. A `vc +warpos` build is optional.
+- Default build: `make amiga` (`-m68000 -noixemul`), so the tool runs on any
+  Amiga, with or without PPC.
 - All ELF and hunk values are read and written byte by byte as big endian
   through small helpers (`rd32`, `wr32`, …). Never cast file buffers to
   structs, so host byte order and struct padding do not matter.
